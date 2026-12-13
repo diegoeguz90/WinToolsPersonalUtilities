@@ -22,6 +22,7 @@ WizardStyle=modern
 PrivilegesRequired=lowest
 CloseApplications=yes
 RestartApplications=yes
+SetupIconFile=..\launcher\WinToolsLauncher\Resources\AppIcon.ico
 UninstallDisplayIcon={app}\WinToolsLauncher.exe
 
 [Languages]
