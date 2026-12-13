@@ -4,14 +4,36 @@ obj/
 out/
 dist/
 publish/
+packages/
 .vs/
 .vscode/
 *.user
 *.suo
+*.nupkg
+*.snupkg
 TestResults/
+.artifacts/
 
-# OS / Logs
+# Inno Setup
+installer/Output/
+
+# Modelos IA / Whisper / Binarios pesados (no subir a GitHub)
+*.onnx
+*.bin
+*.gguf
+*.pt
+*.pth
+*.safetensors
+
+# Secretos y configuración local
+.env
+*.secrets.json
+appsettings.Local.json
+
+# OS / Logs / Temporales
 Thumbs.db
 Desktop.ini
 .DS_Store
 *.log
+*.tmp
+*.bak
