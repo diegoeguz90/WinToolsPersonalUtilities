@@ -1,0 +1,127 @@
+<UserControl x:Class="SmartNotch.Views.SystemMonitorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- CPU -->
+            <Border Grid.Column="0"
+                    Background="#14FFFFFF"
+                    BorderBrush="#1FFFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="12,10"
+                    Margin="0,0,6,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="CPU" FontSize="11" Foreground="#8CFFFFFF" />
+                    <TextBlock x:Name="CpuPercentText"
+                               Grid.Row="1"
+                               Text="0%"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="#FF60A5FA"
+                               Margin="0,2,0,6" />
+                    <Polyline x:Name="CpuSparkline"
+                              Grid.Row="2"
+                              Stroke="#FF60A5FA"
+                              StrokeThickness="2"
+                              VerticalAlignment="Bottom" />
+                </Grid>
+            </Border>
+
+            <!-- RAM -->
+            <Border Grid.Column="1"
+                    Background="#14FFFFFF"
+                    BorderBrush="#1FFFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="12,10"
+                    Margin="3,0">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Memoria RAM" FontSize="11" Foreground="#8CFFFFFF" />
+                    <TextBlock x:Name="RamPercentText"
+                               Text="0%"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="#FF34D399"
+                               Margin="0,2,0,4" />
+                    <ProgressBar x:Name="RamProgressBar"
+                                 Minimum="0"
+                                 Maximum="100"
+                                 Height="5"
+                                 Foreground="#FF34D399"
+                                 Background="#26FFFFFF"
+                                 BorderThickness="0"
+                                 Margin="0,0,0,6" />
+                    <TextBlock x:Name="RamDetailText"
+                               Text="0 / 0 GB"
+                               FontSize="10.5"
+                               Foreground="#99FFFFFF" />
+                </StackPanel>
+            </Border>
+
+            <!-- SSD -->
+            <Border Grid.Column="2"
+                    Background="#14FFFFFF"
+                    BorderBrush="#1FFFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="12,10"
+                    Margin="6,0,0,0">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Disco del sistema" FontSize="11" Foreground="#8CFFFFFF" />
+                    <TextBlock x:Name="SsdPercentText"
+                               Text="0%"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="#FFA78BFA"
+                               Margin="0,2,0,4" />
+                    <ProgressBar x:Name="SsdProgressBar"
+                                 Minimum="0"
+                                 Maximum="100"
+                                 Height="5"
+                                 Foreground="#FFA78BFA"
+                                 Background="#26FFFFFF"
+                                 BorderThickness="0"
+                                 Margin="0,0,0,6" />
+                    <TextBlock x:Name="SsdDetailText"
+                               Text="0 / 0 GB"
+                               FontSize="10.5"
+                               Foreground="#99FFFFFF" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Banner de alerta si supera umbral -->
+        <Border x:Name="AlertBanner"
+                Grid.Row="1"
+                Background="#2EEB5757"
+                BorderBrush="#66EB5757"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="10,4"
+                Margin="0,8,0,0"
+                Visibility="Collapsed">
+            <TextBlock x:Name="AlertText"
+                       FontSize="11"
+                       FontWeight="SemiBold"
+                       Foreground="#FFFCA5A5"
+                       HorizontalAlignment="Center" />
+        </Border>
+    </Grid>
+</UserControl>

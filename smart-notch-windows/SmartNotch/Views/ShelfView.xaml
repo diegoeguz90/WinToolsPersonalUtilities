@@ -1,0 +1,138 @@
+<UserControl x:Class="SmartNotch.Views.ShelfView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <!-- Estado vacío -->
+        <Border x:Name="EmptyDropZone"
+                CornerRadius="14"
+                Background="#0DFFFFFF"
+                BorderBrush="#26FFFFFF"
+                BorderThickness="1"
+                Visibility="Visible">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="&#xE8B7;"
+                           FontFamily="Segoe Fluent Icons"
+                           FontSize="26"
+                           Foreground="#66FFFFFF"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,6" />
+                <TextBlock Text="Bandeja rápida"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="#CCFFFFFF"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="Arrastra archivos o carpetas aquí para guardarlos temporalmente"
+                           FontSize="11"
+                           Foreground="#80FFFFFF"
+                           HorizontalAlignment="Center"
+                           Margin="0,2,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Lista de archivos -->
+        <Grid x:Name="ItemsContainer" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ListBox x:Name="ShelfListBox"
+                     Grid.Row="0"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,0,0,4" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="#14FFFFFF"
+                                BorderBrush="#1FFFFFFF"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="10,6"
+                                Cursor="Hand"
+                                MouseMove="OnItemMouseMove"
+                                Tag="{Binding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="&#xE8A5;"
+                                           FontFamily="Segoe Fluent Icons"
+                                           FontSize="14"
+                                           Foreground="#FF60A5FA"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,8,0" />
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding FileName}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="White"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding FormattedSize}"
+                                               FontSize="10"
+                                               Foreground="#80FFFFFF" />
+                                </StackPanel>
+
+                                <Button Grid.Column="2"
+                                        Style="{StaticResource IconButtonStyle}"
+                                        Padding="6"
+                                        ToolTip="Abrir en Explorador"
+                                        Tag="{Binding}"
+                                        Click="OnRevealClick">
+                                    <TextBlock Text="&#xE8E5;"
+                                               FontFamily="Segoe Fluent Icons"
+                                               FontSize="12"
+                                               Foreground="#CCFFFFFF" />
+                                </Button>
+
+                                <Button Grid.Column="3"
+                                        Style="{StaticResource IconButtonStyle}"
+                                        Padding="6"
+                                        ToolTip="Quitar"
+                                        Tag="{Binding}"
+                                        Click="OnRemoveClick">
+                                    <TextBlock Text="&#xE711;"
+                                               FontFamily="Segoe Fluent Icons"
+                                               FontSize="11"
+                                               Foreground="#99FFFFFF" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Grid Grid.Row="1" Margin="0,6,0,0">
+                <TextBlock Text="Arrastra un elemento fuera para copiarlo a otra app"
+                           FontSize="10.5"
+                           Foreground="#73FFFFFF"
+                           VerticalAlignment="Center" />
+                <Button Style="{StaticResource PillButtonStyle}"
+                        Content="Vaciar bandeja"
+                        FontSize="11"
+                        Padding="10,4"
+                        HorizontalAlignment="Right"
+                        Click="OnClearAllClick" />
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

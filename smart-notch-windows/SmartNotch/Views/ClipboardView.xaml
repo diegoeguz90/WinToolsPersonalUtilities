@@ -1,0 +1,116 @@
+<UserControl x:Class="SmartNotch.Views.ClipboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <!-- Estado vacío -->
+        <StackPanel x:Name="EmptyState"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Visibility="Visible">
+            <TextBlock Text="&#xE77F;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="26"
+                       Foreground="#66FFFFFF"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,6" />
+            <TextBlock Text="Historial del portapapeles vacío"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Foreground="#CCFFFFFF"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="Copia texto o imágenes para acceder rápidamente desde aquí"
+                       FontSize="11"
+                       Foreground="#80FFFFFF"
+                       HorizontalAlignment="Center"
+                       Margin="0,2,0,0" />
+        </StackPanel>
+
+        <!-- Lista de historial -->
+        <Grid x:Name="ItemsContainer" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ListBox x:Name="ClipboardListBox"
+                     Grid.Row="0"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,0,0,4" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="#14FFFFFF"
+                                BorderBrush="#1FFFFFFF"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="10,6"
+                                Cursor="Hand"
+                                Tag="{Binding}"
+                                MouseLeftButtonUp="OnCopyItemClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding PreviewText}"
+                                           FontSize="12"
+                                           Foreground="White"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding TimeLabel}"
+                                           FontSize="10"
+                                           Foreground="#73FFFFFF"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0,6,0" />
+
+                                <Button Grid.Column="2"
+                                        Style="{StaticResource IconButtonStyle}"
+                                        Padding="5"
+                                        ToolTip="Eliminar"
+                                        Tag="{Binding}"
+                                        Click="OnRemoveItemClick">
+                                    <TextBlock Text="&#xE711;"
+                                               FontFamily="Segoe Fluent Icons"
+                                               FontSize="10.5"
+                                               Foreground="#99FFFFFF" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Grid Grid.Row="1" Margin="0,6,0,0">
+                <TextBlock Text="Haz clic en un elemento para copiarlo de nuevo"
+                           FontSize="10.5"
+                           Foreground="#73FFFFFF"
+                           VerticalAlignment="Center" />
+                <Button Style="{StaticResource PillButtonStyle}"
+                        Content="Limpiar historial"
+                        FontSize="11"
+                        Padding="10,4"
+                        HorizontalAlignment="Right"
+                        Click="OnClearClick" />
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

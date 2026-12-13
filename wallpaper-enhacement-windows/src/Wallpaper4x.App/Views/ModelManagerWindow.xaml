@@ -1,0 +1,78 @@
+<Window x:Class="Wallpaper4x.App.Views.ModelManagerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AI Models — DirectML GPU (ONNX)"
+        Icon="pack://application:,,,/Resources/AppIcon.ico"
+        Width="620" Height="500"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B0E14"
+        ResizeMode="NoResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Text="DirectML GPU Model Manager" FontSize="18" FontWeight="Bold"/>
+            <TextBlock Text="Download Real-ESRGAN &amp; Subject Segmentation ONNX models. Runs on NVIDIA, AMD, and Intel GPUs."
+                       FontSize="12" Foreground="#9CA3AF" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="ModelsList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="#161B22" BorderBrush="#2C3444" BorderThickness="1"
+                                CornerRadius="8" Padding="14" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding DisplayName}" FontSize="14" FontWeight="SemiBold"/>
+                                        <Border Background="#1F2937" CornerRadius="4" Padding="6,2" Margin="8,0,0,0"
+                                                Visibility="{Binding ActiveBadgeVisibility}">
+                                            <TextBlock Text="ACTIVE" FontSize="10" Foreground="#60A5FA" FontWeight="Bold"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="#9CA3AF" Margin="0,3,0,0"/>
+                                    <TextBlock Text="{Binding MetaText}" FontSize="11" Foreground="#6B7280" Margin="0,4,0,0"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="Download" Style="{StaticResource PrimaryButton}"
+                                            Visibility="{Binding DownloadVisibility}"
+                                            Tag="{Binding Id}" Click="OnDownloadClick" Margin="0,0,6,0"/>
+                                    <Button Content="Activate" Style="{StaticResource StudioButton}"
+                                            Visibility="{Binding ActivateVisibility}"
+                                            Tag="{Binding Id}" Click="OnActivateClick" Margin="0,0,6,0"/>
+                                    <Button Content="Delete" Style="{StaticResource StudioButton}"
+                                            Visibility="{Binding DeleteVisibility}"
+                                            Tag="{Binding Id}" Click="OnDeleteClick"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Margin="0,10,0,10">
+            <TextBlock x:Name="StatusLabel" Text="Ready" FontSize="12" Foreground="#9CA3AF" Margin="0,0,0,6"/>
+            <ProgressBar x:Name="DownloadProgressBar" Height="6" Minimum="0" Maximum="100" Value="0"
+                         Foreground="#3B82F6" Background="#1E2430" Visibility="Collapsed"/>
+        </StackPanel>
+
+        <DockPanel Grid.Row="3">
+            <Button Content="Import Custom .onnx..." Style="{StaticResource StudioButton}"
+                    Click="OnImportCustomClick" DockPanel.Dock="Left"/>
+            <Button Content="Close" Style="{StaticResource PrimaryButton}"
+                    Click="OnCloseClick" HorizontalAlignment="Right" Padding="18,6"/>
+        </DockPanel>
+    </Grid>
+</Window>

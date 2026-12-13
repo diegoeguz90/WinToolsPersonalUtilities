@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Wallpaper4x</AssemblyName>
+    <RootNamespace>Wallpaper4x.App</RootNamespace>
+    <ApplicationIcon>..\..\Resources\AppIcon.ico</ApplicationIcon>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\Resources\AppIcon.ico" Link="Resources\AppIcon.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Wallpaper4x.Core\Wallpaper4x.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,419 @@
+﻿<Window x:Class="CleanWin.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:CleanWin.App.ViewModels"
+        xmlns:models="clr-namespace:CleanWin.Core.Models;assembly=CleanWin.Core"
+        Title="CleanWin — Mantenimiento Nativo Windows 11"
+        Width="1160" Height="740"
+        MinWidth="920" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBgBrush}"
+        Foreground="{DynamicResource PrimaryTextBrush}"
+        Icon="Resources/AppIcon.ico">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar Navigation -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,1,0" Padding="12,18">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="8,0,8,20">
+                    <TextBlock Text="CleanWin" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                    <TextBlock Text="Windows 11 Nativo" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="8,12,8,0">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                        <StackPanel>
+                            <TextBlock Text="Privilegios" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <TextBlock Text="Administrador activo" Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVis}}" FontSize="12" FontWeight="SemiBold" Foreground="#107C10" />
+                            <StackPanel Visibility="{Binding IsAdministrator, Converter={StaticResource InvBoolVis}}">
+                                <TextBlock Text="Usuario estándar" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <Button Content="Elevar (UAC)" Command="{Binding RestartAsAdminCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,6,0,0" Padding="8,4" FontSize="11" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel>
+                    <Button Click="NavButton_Click" Tag="Dashboard" Style="{StaticResource SecondaryButtonStyle}" HorizontalContentAlignment="Left" Margin="0,2" BorderThickness="0" Background="Transparent">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE80F;" FontSize="15" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="Diagnóstico" VerticalAlignment="Center" FontSize="14" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Click="NavButton_Click" Tag="Results" Style="{StaticResource SecondaryButtonStyle}" HorizontalContentAlignment="Left" Margin="0,2" BorderThickness="0" Background="Transparent">
+                        <DockPanel Width="178">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE7C3;" FontSize="15" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBlock Text="Resultados" VerticalAlignment="Center" FontSize="14" />
+                            </StackPanel>
+                            <Border DockPanel.Dock="Right" Background="{DynamicResource AccentButtonBrush}" CornerRadius="10" Padding="7,2" HorizontalAlignment="Right"
+                                    Visibility="{Binding TotalSelectedBytes, Converter={StaticResource NullVis}}">
+                                <TextBlock Text="{Binding TotalSelectedFormatted}" FontSize="11" Foreground="White" FontWeight="SemiBold" />
+                            </Border>
+                        </DockPanel>
+                    </Button>
+
+                    <Button Click="NavButton_Click" Tag="Uninstaller" Style="{StaticResource SecondaryButtonStyle}" HorizontalContentAlignment="Left" Margin="0,2" BorderThickness="0" Background="Transparent">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE74C;" FontSize="15" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="Desinstalador" VerticalAlignment="Center" FontSize="14" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Click="NavButton_Click" Tag="Health" Style="{StaticResource SecondaryButtonStyle}" HorizontalContentAlignment="Left" Margin="0,2" BorderThickness="0" Background="Transparent">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE9D9;" FontSize="15" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="Salud del Sistema" VerticalAlignment="Center" FontSize="14" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Click="NavButton_Click" Tag="Settings" Style="{StaticResource SecondaryButtonStyle}" HorizontalContentAlignment="Left" Margin="0,2" BorderThickness="0" Background="Transparent">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE713;" FontSize="15" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="Ajustes" VerticalAlignment="Center" FontSize="14" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Detail Area -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Status / Permission Banner -->
+            <Border Grid.Row="0" Visibility="{Binding LastCleanBanner, Converter={StaticResource NullVis}}"
+                    Background="#18107C10" BorderBrush="#40107C10" BorderThickness="0,0,0,1" Padding="16,10">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Elevar (UAC)" Command="{Binding RestartAsAdminCommand}"
+                                Visibility="{Binding LastErrorNeedsPermission, Converter={StaticResource BoolVis}}"
+                                Style="{StaticResource PrimaryButtonStyle}" Padding="10,4" Margin="0,0,8,0" FontSize="12" />
+                        <Button Content="Cerrar" Command="{Binding DismissBannerCommand}" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" FontSize="12" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding LastCleanBanner}" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" />
+                </DockPanel>
+            </Border>
+
+            <!-- Views Container -->
+            <Grid Grid.Row="1" Margin="24">
+                <!-- 1. DASHBOARD -->
+                <ScrollViewer Visibility="{Binding SelectedSection, Converter={StaticResource SectionVis}, ConverterParameter=Dashboard}" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,20">
+                            <Button DockPanel.Dock="Right" Content="Iniciar Diagnóstico" Command="{Binding StartScanCommand}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" />
+                            <StackPanel>
+                                <TextBlock Text="Diagnóstico de Software" FontSize="26" FontWeight="Bold" />
+                                <TextBlock Text="Escanea cachés, AppData, logs, entornos de desarrollo y caché de Windows Update sin borrar nada automáticamente." Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- NTFS Disk Card -->
+                        <Border Style="{StaticResource FluentCardStyle}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding DiskSpace.DriveName}" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding DiskSummaryText}" HorizontalAlignment="Right" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                </DockPanel>
+                                <ProgressBar Minimum="0" Maximum="1" Value="{Binding DiskSpace.UsedFraction, Mode=OneWay}" Height="8" Margin="0,0,0,12" Foreground="{DynamicResource AccentButtonBrush}" />
+                                <DockPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Usado: " Foreground="{DynamicResource SecondaryTextBrush}" />
+                                        <TextBlock Text="{Binding UsedFormatted}" FontWeight="SemiBold" Margin="0,0,20,0" />
+                                        <TextBlock Text="Disponible: " Foreground="{DynamicResource SecondaryTextBrush}" />
+                                        <TextBlock Text="{Binding AvailableFormatted}" FontWeight="SemiBold" Foreground="#107C10" Margin="0,0,20,0" />
+                                        <TextBlock Text="Papelera: " Foreground="{DynamicResource SecondaryTextBrush}" />
+                                        <TextBlock Text="{Binding PurgeableFormatted}" FontWeight="SemiBold" Foreground="#CA5010" />
+                                    </StackPanel>
+                                    <Button DockPanel.Dock="Right" Content="Actualizar" Command="{Binding RefreshDiskSpaceCommand}" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" HorizontalAlignment="Right" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Real-time Scan Progress -->
+                        <Border Style="{StaticResource FluentCardStyle}" Margin="0,0,0,16"
+                                Visibility="{Binding ScanStatusText, Converter={StaticResource NullVis}}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding ScanStatusText}" FontWeight="Medium" />
+                                    <TextBlock Text="{Binding ScanProgressPercent}" HorizontalAlignment="Right" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                </DockPanel>
+                                <ProgressBar Minimum="0" Maximum="1" Value="{Binding ScanProgress, Mode=OneWay}" Height="6" Foreground="{DynamicResource AccentButtonBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Category Breakdown -->
+                        <StackPanel Visibility="{Binding ScanResults.Count, Converter={StaticResource NullVis}}">
+                            <DockPanel Margin="0,4,0,12">
+                                <TextBlock Text="Desglose por Categoría" FontSize="18" FontWeight="SemiBold" />
+                                <Button Content="Ir a Selección Granular →" Click="GoToResults_Click" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Right" Padding="10,4" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding ScanResults}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type models:FileNode}">
+                                        <Border Style="{StaticResource FluentCardStyle}" Width="260" Margin="0,0,12,12">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                                    <TextBlock FontFamily="Segoe Fluent Icons" Text="{Binding Category, Converter={StaticResource CatGlyph}}" FontSize="16" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}" />
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding SizeBytes, Converter={StaticResource BytesConv}}" FontSize="20" FontWeight="Bold" Margin="0,0,0,4" />
+                                                <TextBlock Text="{Binding Category, Converter={StaticResource CatSub}}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 2. RESULTS (GRANULAR TREE) -->
+                <Grid Visibility="{Binding SelectedSection, Converter={StaticResource SectionVis}, ConverterParameter=Results}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Selección Granular" FontSize="24" FontWeight="Bold" />
+                            <TextBlock Text="Las categorías sensibles y archivos grandes aparecen desmarcados por defecto." Foreground="{DynamicResource SecondaryTextBrush}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Border Grid.Row="1" Style="{StaticResource FluentCardStyle}" Padding="8">
+                        <TreeView ItemsSource="{Binding ScanResults}" Background="Transparent" BorderThickness="0">
+                            <TreeView.ItemTemplate>
+                                <HierarchicalDataTemplate DataType="{x:Type models:FileNode}" ItemsSource="{Binding Children}">
+                                    <StackPanel Orientation="Horizontal" Margin="2,3">
+                                        <CheckBox IsThreeState="True" IsChecked="{Binding IsChecked, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                        <TextBlock Text="{Binding SizeBytes, Converter={StaticResource BytesConv}}" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" FontSize="12" />
+                                    </StackPanel>
+                                </HierarchicalDataTemplate>
+                            </TreeView.ItemTemplate>
+                        </TreeView>
+                    </Border>
+
+                    <Border Grid.Row="2" Style="{StaticResource FluentCardStyle}" Margin="0,14,0,0">
+                        <DockPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Seleccionado: " Foreground="{DynamicResource SecondaryTextBrush}" />
+                                <TextBlock Text="{Binding TotalSelectedFormatted}" FontWeight="Bold" Margin="0,0,16,0" />
+                                <CheckBox Content="Eliminar permanentemente (omitir Papelera)" IsChecked="{Binding CleanPermanently}" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" />
+                            </StackPanel>
+                            <Button DockPanel.Dock="Right" Content="Revisar y Limpiar (Dry Run)" Command="{Binding PrepareDryRunCommand}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <!-- 3. UNINSTALLER -->
+                <Grid Visibility="{Binding SelectedSection, Converter={StaticResource SectionVis}, ConverterParameter=Uninstaller}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Desinstalador Limpio" FontSize="24" FontWeight="Bold" />
+                            <TextBlock Text="Detecta restos en AppData, ProgramData y Menú Inicio antes de desinstalar." Foreground="{DynamicResource SecondaryTextBrush}" />
+                        </StackPanel>
+                        <Button DockPanel.Dock="Right" Content="Recargar Lista" Command="{Binding RefreshAppsCommand}" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource FluentCardStyle}" Padding="10">
+                            <DockPanel>
+                                <TextBox DockPanel.Dock="Top" Text="{Binding AppSearchQuery, UpdateSourceTrigger=PropertyChanged}" Padding="8,6" Margin="0,0,0,10" ToolTip="Buscar aplicación..." />
+                                <ListBox ItemsSource="{Binding InstalledApps}" SelectedItem="{Binding SelectedApp}" Background="Transparent" BorderThickness="0">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:InstalledAppInfo}">
+                                            <StackPanel Margin="2,4">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                                <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource FluentCardStyle}">
+                            <DockPanel Visibility="{Binding InspectedApp, Converter={StaticResource NullVis}}">
+                                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                                    <TextBlock Text="{Binding InspectedApp.Name}" FontSize="20" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding InspectedApp.InstallLocation}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <TextBlock Text="Espacio recuperable: " Foreground="{DynamicResource SecondaryTextBrush}" />
+                                        <TextBlock Text="{Binding InspectedApp.TotalReclaimableBytes, Converter={StaticResource BytesConv}}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <Button DockPanel.Dock="Bottom" Content="Desinstalar y Limpiar Restos" Command="{Binding UninstallSelectedAppCommand}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" Margin="0,12,0,0" />
+
+                                <ListBox ItemsSource="{Binding InspectedApp.AssociatedItems}" Background="Transparent" BorderThickness="0">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:AssociatedAppItem}">
+                                            <StackPanel Orientation="Horizontal" Margin="2,4">
+                                                <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Kind}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                                    <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding SizeBytes, Converter={StaticResource BytesConv}}" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- 4. SYSTEM HEALTH -->
+                <Grid Visibility="{Binding SelectedSection, Converter={StaticResource SectionVis}, ConverterParameter=Health}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                        <TextBlock Text="Salud del Sistema" FontSize="24" FontWeight="Bold" />
+                        <TextBlock Text="Inspecciona elementos de inicio y ejecuta mantenimiento rápido de winget, uv/npm/NuGet y DNS." Foreground="{DynamicResource SecondaryTextBrush}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,14">
+                        <Button Content="Verificar Winget" Command="{Binding RunWingetMaintenanceCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
+                        <Button Content="Limpiar Cachés Dev (uv/npm/NuGet)" Command="{Binding RunDevMaintenanceCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
+                        <Button Content="Limpiar Caché DNS" Command="{Binding RunDnsFlushCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
+                        <Button Content="Actualizar Inicio" Command="{Binding RefreshHealthCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                    </StackPanel>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource FluentCardStyle}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="Elementos de Inicio" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <ListBox ItemsSource="{Binding StartupItems}" Background="Transparent" BorderThickness="0">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:StartupItem}">
+                                            <StackPanel Margin="2,4">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                                <TextBlock Text="{Binding ScopeDisplayName}" FontSize="11" Foreground="{DynamicResource AccentBrush}" />
+                                                <TextBlock Text="{Binding Command}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource FluentCardStyle}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="Salida de Mantenimiento" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <TextBox Text="{Binding MaintenanceLog, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" />
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- 5. SETTINGS -->
+                <ScrollViewer Visibility="{Binding SelectedSection, Converter={StaticResource SectionVis}, ConverterParameter=Settings}" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Ajustes y Seguridad (PathGuard)" FontSize="24" FontWeight="Bold" Margin="0,0,0,16" />
+
+                        <Border Style="{StaticResource FluentCardStyle}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="Preferencias Generales" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                <CheckBox Content="Reproducir efectos de sonido nativos al completar tareas" IsChecked="{Binding SoundEnabled}" Margin="0,0,0,12" Foreground="{DynamicResource PrimaryTextBrush}" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="Antigüedad mínima de archivos (días):" Width="260" VerticalAlignment="Center" />
+                                    <TextBox Text="{Binding MinimumAgeDays}" Width="80" Padding="6,4" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Umbral de archivo grande desmarcado (MB):" Width="260" VerticalAlignment="Center" />
+                                    <TextBox Text="{Binding LargeFileThresholdMB}" Width="80" Padding="6,4" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource FluentCardStyle}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="Rutas Excluidas (PathGuard)" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Content="Agregar" Command="{Binding AddExcludedPathCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" />
+                                    <TextBox Text="{Binding NewExcludedPath, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" />
+                                </DockPanel>
+                                <ListBox ItemsSource="{Binding ExcludedPaths}" MaxHeight="120" Background="Transparent" BorderThickness="0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource FluentCardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Rutas Protegidas por Defecto" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <TextBlock Text="PathGuard bloquea automáticamente Documents, Desktop, Pictures, OneDrive, .ssh, .gnupg, Credentials, System32, WinSxS y WindowsApps." TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- Dry Run Confirmation Modal Overlay -->
+        <Grid Grid.ColumnSpan="2" Background="#80000000" Visibility="{Binding ShowDryRunModal, Converter={StaticResource BoolVis}}">
+            <Border Style="{StaticResource FluentCardStyle}" Width="540" MaxHeight="520" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Confirmar Limpieza (Dry Run)" FontSize="20" FontWeight="Bold" Margin="0,0,0,8" />
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding DryRunSummaryText}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,14" />
+
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <Button Content="Cancelar" Command="{Binding CancelDryRunCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,0" />
+                        <Button Content="Confirmar Limpieza" Command="{Binding ConfirmCleanCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                    </StackPanel>
+
+                    <ListBox ItemsSource="{Binding DryRunSummary.Targets}" Background="Transparent" BorderThickness="1" BorderBrush="{DynamicResource CardBorderBrush}" MaxHeight="260">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:FileNode}">
+                                <DockPanel Margin="4,2">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SizeBytes, Converter={StaticResource BytesConv}}" Foreground="{DynamicResource SecondaryTextBrush}" Margin="12,0,0,0" />
+                                    <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,39 @@
+<Window x:Class="Wallpaper4x.App.Views.ExportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Export &amp; Set Windows Wallpaper"
+        Icon="pack://application:,,,/Resources/AppIcon.ico"
+        Width="450" Height="320"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B0E14"
+        ResizeMode="NoResize">
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Export Enhanced Wallpaper" FontSize="17" FontWeight="Bold"/>
+            <TextBlock x:Name="ResolutionInfoText" Text="3840 × 2160 px" FontSize="12" Foreground="#60A5FA" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="#131720" BorderBrush="#2A3242" BorderThickness="1" CornerRadius="9" Padding="14">
+            <StackPanel>
+                <TextBlock Text="File Format" FontSize="12" Foreground="#D1D5DB" Margin="0,0,0,6"/>
+                <ComboBox x:Name="FormatCombo" DisplayMemberPath="Label" SelectedValuePath="Value" Margin="0,0,0,14"/>
+
+                <TextBlock Text="Color Space Profile" FontSize="12" Foreground="#D1D5DB" Margin="0,0,0,6"/>
+                <ComboBox x:Name="ColorSpaceCombo" DisplayMemberPath="Label" SelectedValuePath="Value"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="🖥️ Set as Wallpaper" Style="{StaticResource StudioButton}"
+                    Click="OnSetWallpaperClick" Margin="0,0,8,0"/>
+            <Button Content="💾 Save File..." Style="{StaticResource PrimaryButton}"
+                    Click="OnSaveFileClick" Padding="18,7"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,17 @@
+# Build results
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Artifacts / outputs
+*.png
+*.jpg
+*.tiff
+*.zip
+*.exe
+!Resources/**
