@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.1.0"
 #endif
 
 [Setup]
@@ -40,6 +40,7 @@ Name: "{group}\WinTools Command Center"; Filename: "{app}\WinToolsLauncher.exe"
 Name: "{group}\CleanWin"; Filename: "{app}\apps\CleanWin\CleanWin.exe"
 Name: "{group}\SmartNotch"; Filename: "{app}\apps\SmartNotch\SmartNotch.exe"
 Name: "{group}\Wallpaper4x"; Filename: "{app}\apps\Wallpaper4x\Wallpaper4x.exe"
+Name: "{group}\ReunionNotesWin"; Filename: "{app}\apps\ReunionNotesWin\ReunionNotesWin.exe"
 Name: "{group}\Desinstalar WinTools"; Filename: "{uninstallexe}"
 Name: "{userdesktop}\WinTools Command Center"; Filename: "{app}\WinToolsLauncher.exe"; Tasks: desktopicon
 

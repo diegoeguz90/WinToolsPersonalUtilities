@@ -55,6 +55,22 @@ public static class AppDiscoveryService
                 Path.Combine("wallpaper-enhacement-windows", "src", "Wallpaper4x.App", "bin", "Release", "net8.0-windows", "win-x64", "Wallpaper4x.exe"),
                 Path.Combine("wallpaper-enhacement-windows", "src", "Wallpaper4x.App", "bin", "x64", "Release", "net8.0-windows", "Wallpaper4x.exe")
             ]
+        },
+        new ToolApp
+        {
+            Id = "reunionnotes",
+            Name = "ReunionNotesWin",
+            Description = "Grabación dual de audio, transcripción local con Whisper, diarización y resúmenes IA.",
+            ExeRelativePath = Path.Combine("apps", "ReunionNotesWin", "ReunionNotesWin.exe"),
+            ProcessName = "ReunionNotesWin",
+            AccentHex = "#FB7185",
+            IconGlyph = "\uE720",
+            DevSearchSubPaths =
+            [
+                Path.Combine("reunion-notes-windows", "dist", "ReunionNotesWin.exe"),
+                Path.Combine("reunion-notes-windows", "bin", "Release", "net8.0-windows", "win-x64", "ReunionNotesWin.exe"),
+                Path.Combine("reunion-notes-windows", "bin", "Release", "net8.0-windows", "ReunionNotesWin.exe")
+            ]
         }
     ];
 

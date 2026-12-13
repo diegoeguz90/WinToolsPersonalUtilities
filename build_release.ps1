@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.1.0",
     [switch]$SelfContained,
     [switch]$SkipTests
 )
@@ -55,6 +55,11 @@ dotnet publish (Join-Path $RepoRoot "wallpaper-enhacement-windows\src\Wallpaper4
     -c Release -r win-x64 --self-contained $SelfContainedFlag `
     -p:Version=$Version -o (Join-Path $SuiteDir "apps\Wallpaper4x") --nologo
 if ($LASTEXITCODE -ne 0) { throw "Error compilando Wallpaper4x." }
+
+dotnet publish (Join-Path $RepoRoot "reunion-notes-windows\ReunionNotesWin.csproj") `
+    -c Release -r win-x64 --self-contained $SelfContainedFlag `
+    -p:Version=$Version -o (Join-Path $SuiteDir "apps\ReunionNotesWin") --nologo
+if ($LASTEXITCODE -ne 0) { throw "Error compilando ReunionNotesWin." }
 
 Write-Host "`n[5/5] Generando instalador con Inno Setup..." -ForegroundColor Yellow
 $IsccCandidates = @(
