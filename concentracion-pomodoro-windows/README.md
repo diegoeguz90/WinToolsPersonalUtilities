@@ -29,7 +29,32 @@ Vive en la bandeja del sistema (*System Tray*), combina un temporizador Pomodoro
 
 ---
 
-## Compilación y pruebas
+## Estructura del proyecto
+
+```text
+concentracion-pomodoro-windows/
+├── PomodoroGlass.sln
+├── Agents.md                              # Reglas e invariantes para agentes de IA
+├── Logs.md                                # Registro cronológico de cambios y verificaciones
+├── README.md
+├── .gitignore
+├── Artefactos/
+│   └── arquitectura.md                    # Diagrama de componentes, secuencia IPC y persistencia
+├── scripts/
+│   └── build.ps1                          # Publicación Release en dist/PomodoroGlass/
+├── src/
+│   ├── PomodoroGlass.Core/                # Modelos, validación/expansión de dominios y protocolo IPC
+│   ├── PomodoroGlass.Service/             # Servicio Windows privilegiado (hosts, firewall, DoH)
+│   └── PomodoroGlass.App/                 # App WPF Glass en bandeja del sistema + Resources/AppIcon.ico
+└── tests/
+    └── PomodoroGlass.Tests/               # Pruebas unitarias xUnit (ValidatorAndHostsTests)
+```
+
+---
+
+## Requisitos, compilación y pruebas
+
+- **Requisitos:** Windows 10/11 (x64) y **.NET 8 SDK** (para compilar) o **.NET 8 Desktop Runtime** (para ejecutar).
 
 ### Ejecutar pruebas unitarias
 ```powershell
@@ -38,6 +63,6 @@ dotnet test
 
 ### Compilar distribución en `dist\PomodoroGlass`
 ```powershell
-.\scripts\build.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 ```
 Luego ejecuta `dist\PomodoroGlass\PomodoroGlass.exe` y pulsa **Autorizar servicio de bloqueo** en la pestaña **Ajustes** (solicitará elevación UAC una sola vez para registrar e iniciar `PomodoroGlassBlocker`).

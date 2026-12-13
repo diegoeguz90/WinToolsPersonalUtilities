@@ -1,5 +1,49 @@
+# Artefactos de compilación y publicación (.NET / C#)
 bin/
 obj/
 publish/
+out/
+dist/
+*.nupkg
+*.snupkg
+
+# Resultados de pruebas y cobertura
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
 *.user
+*.userosscache
+*.sln.docstates
 *.suo
+*.DotSettings.user
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# Logs y archivos temporales
+*.log
+*.tmp
+*.bak
+*.cache
+~$*
+
+# Configuraciones locales y secretos
+.env
+.env.*
+appsettings.Local.json
+appsettings.*.local.json
+settings.local.json
+
+# Archivos del sistema operativo (Windows / macOS)
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store

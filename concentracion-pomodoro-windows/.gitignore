@@ -1,0 +1,34 @@
+# Build outputs
+bin/
+obj/
+dist/
+out/
+publish/
+artifacts/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Test results & coverage
+TestResults/
+coverage/
+*.trx
+*.coverage
+
+# Windows & OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak

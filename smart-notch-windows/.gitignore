@@ -1,7 +1,43 @@
+# Build & Publish outputs
 bin/
 obj/
+publish/
+dist/
+out/
+artifacts/
+[Bb]uild/
+[Rr]elease/
+[Dd]ebug/
+x64/
+x86/
+
+# Visual Studio / Rider / VS Code
 .vs/
+.vscode/
+.idea/
 *.user
 *.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Tests & Coverage
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+# Logs & Local configuration / secrets
 *.log
-publish/
+.env
+.env.*
+appsettings.Local.json
+*.local.json
+
+# OS & Temporary files
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
+*.bak

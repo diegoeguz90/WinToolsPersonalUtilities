@@ -20,6 +20,8 @@ public sealed class TrayApplicationContext : ApplicationContext
     private readonly Dictionary<GlassStyle, ToolStripMenuItem> _styleItems = new();
     private readonly Dictionary<int, ToolStripMenuItem> _opacityItems = new();
     private readonly Dictionary<TintMode, ToolStripMenuItem> _tintItems = new();
+    private readonly Dictionary<WindowBackdropMode, ToolStripMenuItem> _backdropItems = new();
+    private readonly Dictionary<int, ToolStripMenuItem> _desktopIconsItems = new();
 
     public TrayApplicationContext(TaskbarGlassService service, GlassSettings settings)
     {
@@ -64,7 +66,7 @@ public sealed class TrayApplicationContext : ApplicationContext
     {
         var menu = new ContextMenuStrip();
 
-        var header = new ToolStripMenuItem("TaskbarGlass v1.0") { Enabled = false };
+        var header = new ToolStripMenuItem("TaskbarGlass v1.1") { Enabled = false };
         menu.Items.Add(header);
         menu.Items.Add(new ToolStripSeparator());
 
@@ -81,10 +83,8 @@ public sealed class TrayApplicationContext : ApplicationContext
         // Transparencia
         var opacityMenu = new ToolStripMenuItem("Transparencia");
         AddOpacityOption(opacityMenu, "Solo desenfoque (0%)", 0);
-        AddOpacityOption(opacityMenu, "Sutil (20%)", 20);
-        AddOpacityOption(opacityMenu, "Equilibrado (35%)", 35);
-        AddOpacityOption(opacityMenu, "Intenso (50%)", 50);
-        AddOpacityOption(opacityMenu, "Muy transparente (65%)", 65);
+        AddOpacityOption(opacityMenu, "Muy sutil (10%)", 10);
+        AddOpacityOption(opacityMenu, "Equilibrado (20%)", 20);
         menu.Items.Add(opacityMenu);
 
         // Tinte
@@ -93,6 +93,23 @@ public sealed class TrayApplicationContext : ApplicationContext
         AddTintOption(tintMenu, "Oscuro", TintMode.Dark);
         AddTintOption(tintMenu, "Claro", TintMode.Light);
         menu.Items.Add(tintMenu);
+
+        menu.Items.Add(new ToolStripSeparator());
+
+        // Ventanas (DWM Backdrop)
+        var backdropMenu = new ToolStripMenuItem("Ventanas (DWM Backdrop)");
+        AddBackdropOption(backdropMenu, "Desactivado", WindowBackdropMode.Off);
+        AddBackdropOption(backdropMenu, "Color de la barra de tareas", WindowBackdropMode.Acrylic);
+        AddBackdropOption(backdropMenu, "Mica (Windows 11)", WindowBackdropMode.Mica);
+        AddBackdropOption(backdropMenu, "Mica Alt (Pestañas)", WindowBackdropMode.MicaAlt);
+        menu.Items.Add(backdropMenu);
+
+        // Iconos del escritorio
+        var desktopIconsMenu = new ToolStripMenuItem("Iconos del escritorio");
+        AddDesktopIconsOption(desktopIconsMenu, "Normal (100%)", 100);
+        AddDesktopIconsOption(desktopIconsMenu, "Atenuado (75%)", 75);
+        AddDesktopIconsOption(desktopIconsMenu, "Suave (50%)", 50);
+        menu.Items.Add(desktopIconsMenu);
 
         menu.Items.Add(new ToolStripSeparator());
 
@@ -134,6 +151,28 @@ public sealed class TrayApplicationContext : ApplicationContext
             SaveAndApply();
         });
         _tintItems[tint] = item;
+        parent.DropDownItems.Add(item);
+    }
+
+    private void AddBackdropOption(ToolStripMenuItem parent, string label, WindowBackdropMode mode)
+    {
+        var item = new ToolStripMenuItem(label, null, (_, _) =>
+        {
+            _settings.WindowBackdrop = mode;
+            SaveAndApply();
+        });
+        _backdropItems[mode] = item;
+        parent.DropDownItems.Add(item);
+    }
+
+    private void AddDesktopIconsOption(ToolStripMenuItem parent, string label, int opacityPercent)
+    {
+        var item = new ToolStripMenuItem(label, null, (_, _) =>
+        {
+            _settings.DesktopIconsOpacityPercent = opacityPercent;
+            SaveAndApply();
+        });
+        _desktopIconsItems[opacityPercent] = item;
         parent.DropDownItems.Add(item);
     }
 
@@ -196,6 +235,16 @@ public sealed class TrayApplicationContext : ApplicationContext
         foreach (var (tint, item) in _tintItems)
         {
             item.Checked = _settings.Tint == tint;
+        }
+
+        foreach (var (mode, item) in _backdropItems)
+        {
+            item.Checked = _settings.WindowBackdrop == mode;
+        }
+
+        foreach (var (opacity, item) in _desktopIconsItems)
+        {
+            item.Checked = _settings.DesktopIconsOpacityPercent == opacity;
         }
     }
 

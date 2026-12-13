@@ -61,7 +61,7 @@ public sealed class TaskbarGlassTests
             var defaults = SettingsStore.Load(path);
             Assert.True(defaults.Enabled);
             Assert.Equal(GlassStyle.Acrylic, defaults.Style);
-            Assert.Equal(35, defaults.OpacityPercent);
+            Assert.Equal(20, defaults.OpacityPercent);
 
             // Save & reload
             var custom = new GlassSettings
@@ -149,10 +149,78 @@ public sealed class TaskbarGlassTests
         Assert.Equal((byte)255, fakeApi.OpacityCalls[0].Alpha);
     }
 
+    [Fact]
+    public void ColorHelper_DwmAndDesktopHelpers_MapExpectedValues()
+    {
+        Assert.Equal(0x00332211u, ColorHelper.PackColorRef(0x11, 0x22, 0x33));
+        Assert.Equal(0, ColorHelper.MapDwmBackdrop(WindowBackdropMode.Off));
+        Assert.Equal(2, ColorHelper.MapDwmBackdrop(WindowBackdropMode.Mica));
+        Assert.Equal(3, ColorHelper.MapDwmBackdrop(WindowBackdropMode.Acrylic));
+        Assert.Equal(4, ColorHelper.MapDwmBackdrop(WindowBackdropMode.MicaAlt));
+        Assert.Equal((byte)0, ColorHelper.ComputeDesktopIconsAlpha(0));
+        Assert.Equal((byte)128, ColorHelper.ComputeDesktopIconsAlpha(50));
+        Assert.Equal((byte)255, ColorHelper.ComputeDesktopIconsAlpha(150));
+
+        var wallpaperBlue = ColorHelper.PackColorRef(80, 140, 210);
+        var harmonized = ColorHelper.ComputeHarmonizedCaptionColor(wallpaperBlue, TintMode.Dark, opacityPercent: 20, systemIsLight: false);
+        Assert.NotEqual(ColorHelper.ComputeTaskbarTintColorRef(TintMode.Dark, false), harmonized);
+        Assert.True(ColorHelper.IsColorDark(ColorHelper.PackColorRef(22, 24, 28)));
+        Assert.False(ColorHelper.IsColorDark(ColorHelper.PackColorRef(240, 244, 248)));
+    }
+
+    [Fact]
+    public void TaskbarGlassService_DesktopAndTaskbarTone_ApplyAndRestoreCleanly()
+    {
+        var desktopIcons = new nint(303);
+        var app1 = new nint(401);
+        var app2 = new nint(402);
+        var fakeApi = new FakeTaskbarNativeApi([new nint(101)], systemIsLight: false)
+        {
+            DesktopIconsHandle = desktopIcons,
+            EligibleAppWindows = [app1, app2]
+        };
+        var service = new TaskbarGlassService(fakeApi);
+
+        service.Apply(new GlassSettings
+        {
+            Enabled = true,
+            Tint = TintMode.Dark,
+            DesktopIconsOpacityPercent = 50,
+            WindowBackdrop = WindowBackdropMode.Acrylic
+        });
+
+        Assert.Contains((desktopIcons, (byte)128), fakeApi.OpacityCalls);
+        Assert.Contains((app1, TaskbarGlassService.DwmBackdropAuto), fakeApi.BackdropCalls);
+        Assert.Contains((app2, TaskbarGlassService.DwmBackdropAuto), fakeApi.BackdropCalls);
+        Assert.Contains((app1, ColorHelper.ComputeTaskbarTintColorRef(TintMode.Dark, false)), fakeApi.CaptionColorCalls);
+        Assert.Contains((app1, ColorHelper.PackColorRef(245, 248, 255)), fakeApi.TextColorCalls);
+        Assert.Contains((app1, true), fakeApi.DarkModeCalls);
+
+        // Restore must reset desktop icons and clear backdrop + caption colors
+        fakeApi.OpacityCalls.Clear();
+        fakeApi.BackdropCalls.Clear();
+        fakeApi.CaptionColorCalls.Clear();
+        fakeApi.TextColorCalls.Clear();
+
+        service.Restore();
+
+        Assert.Contains((desktopIcons, (byte)255), fakeApi.OpacityCalls);
+        Assert.Contains((app1, TaskbarGlassService.DwmBackdropAuto), fakeApi.BackdropCalls);
+        Assert.Contains((app1, TaskbarGlassService.DwmColorDefault), fakeApi.CaptionColorCalls);
+        Assert.Contains((app1, TaskbarGlassService.DwmColorDefault), fakeApi.TextColorCalls);
+    }
+
     private sealed class FakeTaskbarNativeApi(IReadOnlyList<nint> handles, bool systemIsLight) : ITaskbarNativeApi
     {
         public List<(nint Hwnd, AccentState State, uint Color, uint Flags)> Calls { get; } = new();
         public List<(nint Hwnd, byte Alpha)> OpacityCalls { get; } = new();
+        public List<(nint Hwnd, int BackdropType)> BackdropCalls { get; } = new();
+        public List<(nint Hwnd, uint ColorRef)> CaptionColorCalls { get; } = new();
+        public List<(nint Hwnd, uint ColorRef)> TextColorCalls { get; } = new();
+        public List<(nint Hwnd, bool Dark)> DarkModeCalls { get; } = new();
+
+        public nint DesktopIconsHandle { get; set; }
+        public IReadOnlyList<nint> EligibleAppWindows { get; set; } = Array.Empty<nint>();
 
         public IReadOnlyList<nint> FindTaskbarWindows() => handles;
 
@@ -167,6 +235,36 @@ public sealed class TaskbarGlassTests
             OpacityCalls.Add((hwnd, alpha));
             return true;
         }
+
+        public nint FindDesktopIconsWindow() => DesktopIconsHandle;
+
+        public IReadOnlyList<nint> FindEligibleAppWindows() => EligibleAppWindows;
+
+        public bool SetWindowBackdrop(nint hwnd, int backdropType)
+        {
+            BackdropCalls.Add((hwnd, backdropType));
+            return true;
+        }
+
+        public bool SetWindowCaptionColor(nint hwnd, uint colorRefOrDefault)
+        {
+            CaptionColorCalls.Add((hwnd, colorRefOrDefault));
+            return true;
+        }
+
+        public bool SetWindowTextColor(nint hwnd, uint colorRefOrDefault)
+        {
+            TextColorCalls.Add((hwnd, colorRefOrDefault));
+            return true;
+        }
+
+        public bool SetWindowImmersiveDarkMode(nint hwnd, bool dark)
+        {
+            DarkModeCalls.Add((hwnd, dark));
+            return true;
+        }
+
+        public uint? GetTaskbarWallpaperSampleColorRef() => null;
 
         public bool IsSystemLightTheme() => systemIsLight;
 

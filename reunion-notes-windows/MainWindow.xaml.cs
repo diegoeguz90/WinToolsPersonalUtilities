@@ -419,10 +419,14 @@ public partial class MainWindow : Window
         }
     }
 
+    private const double CollapsedWindowHeight = 104;
+    private const double ExpandedWindowHeight = 524;
+
     private void ExpandButton_Click(object sender, RoutedEventArgs e)
     {
         _isExpanded = !_isExpanded;
         ExpandedPanel.Visibility = _isExpanded ? Visibility.Visible : Visibility.Collapsed;
+        Height = _isExpanded ? ExpandedWindowHeight : CollapsedWindowHeight;
         ExpandButton.Content = _isExpanded ? "▲ Ocultar" : "▼ Notas";
     }
 

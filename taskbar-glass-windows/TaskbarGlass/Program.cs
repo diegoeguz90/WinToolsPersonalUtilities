@@ -10,11 +10,10 @@ internal static class Program
     private static void Main(string[] args)
     {
         var nativeApi = new Win32TaskbarApi();
-        var service = new TaskbarGlassService(nativeApi);
 
         if (args.Contains("--restore", StringComparer.OrdinalIgnoreCase))
         {
-            service.Restore();
+            new TaskbarGlassService(nativeApi).Restore();
             return;
         }
 
@@ -26,6 +25,7 @@ internal static class Program
 
         ApplicationConfiguration.Initialize();
         var settings = SettingsStore.Load();
+        var service = new TaskbarGlassService(nativeApi);
         using var context = new TrayApplicationContext(service, settings);
         Application.Run(context);
     }

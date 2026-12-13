@@ -3,8 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ReunionNotes Win"
         Icon="Assets/app.ico"
-        Width="560"
-        SizeToContent="Height"
+        Width="620"
+        MinWidth="620"
+        MaxWidth="620"
+        Height="104"
+        SizeToContent="Manual"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -21,9 +24,14 @@
             <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.55" Color="Black"/>
         </Border.Effect>
 
-        <StackPanel>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="84"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
             <!-- ==================== BARRA HARDWARE COMPACTA ==================== -->
-            <Grid Height="68" Margin="14,8" MouseLeftButtonDown="Header_MouseLeftButtonDown" Background="Transparent">
+            <Grid Grid.Row="0" Height="68" Margin="14,8" MouseLeftButtonDown="Header_MouseLeftButtonDown" Background="Transparent">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -54,7 +62,7 @@
                         </Button.Template>
                     </Button>
 
-                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center" Width="165">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Ellipse x:Name="StatusLed" Width="8" Height="8" Fill="#10B981" Margin="0,0,6,0"/>
                             <TextBlock x:Name="TimerText"
@@ -68,7 +76,7 @@
                                    Text="Listo (Ctrl+Shift+R)"
                                    Foreground="#9CA3AF"
                                    FontSize="11"
-                                   MaxWidth="170"
+                                   Width="165"
                                    TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </StackPanel>
@@ -77,27 +85,29 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0">
                     <!-- Botón Mute Micrófono -->
                     <Button x:Name="MuteMicButton"
+                            Width="92"
                             Click="MuteMicButton_Click"
                             ToolTip="Silenciar / Activar Micrófono (Ctrl+Shift+M)"
                             Style="{StaticResource FlatButtonStyle}"
-                            Padding="9,6"
+                            Padding="8,6"
                             Margin="0,0,6,0">
                         <StackPanel>
-                            <TextBlock x:Name="MuteMicLabel" Text="🎙 MIC ON" FontSize="11" FontWeight="SemiBold" Foreground="#10B981"/>
-                            <ProgressBar x:Name="MicLevelBar" Height="3" Width="56" Minimum="0" Maximum="1" Value="0"
+                            <TextBlock x:Name="MuteMicLabel" Text="🎙 MIC ON" FontSize="11" FontWeight="SemiBold" Foreground="#10B981" TextAlignment="Center"/>
+                            <ProgressBar x:Name="MicLevelBar" Height="3" Width="68" Minimum="0" Maximum="1" Value="0"
                                          Margin="0,4,0,0" Background="#121419" Foreground="#10B981" BorderThickness="0"/>
                         </StackPanel>
                     </Button>
 
                     <!-- Botón Mute Audio PC -->
                     <Button x:Name="MuteSystemButton"
+                            Width="86"
                             Click="MuteSystemButton_Click"
                             ToolTip="Silenciar / Activar Audio Interno del PC"
                             Style="{StaticResource FlatButtonStyle}"
-                            Padding="9,6">
+                            Padding="8,6">
                         <StackPanel>
-                            <TextBlock x:Name="MuteSystemLabel" Text="🔊 PC ON" FontSize="11" FontWeight="SemiBold" Foreground="#3B82F6"/>
-                            <ProgressBar x:Name="SystemLevelBar" Height="3" Width="56" Minimum="0" Maximum="1" Value="0"
+                            <TextBlock x:Name="MuteSystemLabel" Text="🔊 PC ON" FontSize="11" FontWeight="SemiBold" Foreground="#3B82F6" TextAlignment="Center"/>
+                            <ProgressBar x:Name="SystemLevelBar" Height="3" Width="62" Minimum="0" Maximum="1" Value="0"
                                          Margin="0,4,0,0" Background="#121419" Foreground="#3B82F6" BorderThickness="0"/>
                         </StackPanel>
                     </Button>
@@ -106,10 +116,11 @@
                 <!-- Botones de ventana: Expandir, Bandeja, Cerrar -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="ExpandButton"
+                            Width="78"
                             Click="ExpandButton_Click"
                             Style="{StaticResource FlatButtonStyle}"
                             ToolTip="Mostrar / Ocultar panel de notas"
-                            Padding="9,6"
+                            Padding="8,6"
                             Margin="0,0,4,0"
                             Content="▼ Notas"/>
                     <Button Click="MinimizeToTray_Click"
@@ -128,6 +139,7 @@
 
             <!-- ==================== PANEL DESPLEGABLE (NOTAS, IA, BIBLIOTECA, AJUSTES) ==================== -->
             <Border x:Name="ExpandedPanel"
+                    Grid.Row="1"
                     Visibility="Collapsed"
                     Background="{StaticResource PanelSurfaceBrush}"
                     BorderBrush="{StaticResource HardwareBorderBrush}"
@@ -373,6 +385,6 @@
                     </TabControl>
                 </StackPanel>
             </Border>
-        </StackPanel>
+        </Grid>
     </Border>
 </Window>

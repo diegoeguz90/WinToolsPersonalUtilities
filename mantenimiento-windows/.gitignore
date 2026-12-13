@@ -1,7 +1,39 @@
+# Compilación y empaquetado .NET
 bin/
 obj/
 dist/
+publish/
+artifacts/
+*.nupkg
+*.snupkg
+
+# Pruebas y cobertura
+TestResults/
+coverage*/
+*.coverage
+*.coveragexml
+
+# Visual Studio / Rider / VS Code
 .vs/
+.vscode/
+.idea/
 *.user
 *.suo
-TestResults/
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Logs, temporales y secretos locales
+*.log
+*.tmp
+*.bak
+.env
+.env.*
+appsettings.Local.json
+appsettings.*.Local.json
+
+# Sistema operativo (Windows)
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

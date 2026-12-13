@@ -17,13 +17,23 @@ public enum TintMode
     Light = 2
 }
 
+public enum WindowBackdropMode
+{
+    Off = 0,
+    Mica = 1,
+    Acrylic = 2,
+    MicaAlt = 3
+}
+
 public sealed class GlassSettings
 {
     public GlassStyle Style { get; set; } = GlassStyle.Acrylic;
-    public int OpacityPercent { get; set; } = 35;
+    public int OpacityPercent { get; set; } = 20;
     public TintMode Tint { get; set; } = TintMode.Auto;
     public bool Enabled { get; set; } = true;
     public int RefreshIntervalMs { get; set; } = 150;
+    public WindowBackdropMode WindowBackdrop { get; set; } = WindowBackdropMode.Off;
+    public int DesktopIconsOpacityPercent { get; set; } = 100;
 
     public GlassSettings Clone() => new()
     {
@@ -31,7 +41,9 @@ public sealed class GlassSettings
         OpacityPercent = Math.Clamp(OpacityPercent, 0, 100),
         Tint = Tint,
         Enabled = Enabled,
-        RefreshIntervalMs = Math.Clamp(RefreshIntervalMs, 50, 2000)
+        RefreshIntervalMs = Math.Clamp(RefreshIntervalMs, 50, 2000),
+        WindowBackdrop = WindowBackdrop,
+        DesktopIconsOpacityPercent = Math.Clamp(DesktopIconsOpacityPercent, 50, 100)
     };
 }
 
