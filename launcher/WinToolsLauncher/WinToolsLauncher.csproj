@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>WinToolsLauncher</AssemblyName>
     <RootNamespace>WinToolsLauncher</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <Authors>diegoeguz90</Authors>
     <Description>Centro de mando y lanzador global para WinToolsPersonalUtilities</Description>
     <ApplicationIcon>Resources\AppIcon.ico</ApplicationIcon>

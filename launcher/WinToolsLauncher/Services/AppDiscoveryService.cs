@@ -87,6 +87,22 @@ public static class AppDiscoveryService
                 Path.Combine("concentracion-pomodoro-windows", "src", "PomodoroGlass.App", "bin", "Release", "net8.0-windows", "win-x64", "PomodoroGlass.exe"),
                 Path.Combine("concentracion-pomodoro-windows", "src", "PomodoroGlass.App", "bin", "Release", "net8.0-windows", "PomodoroGlass.exe")
             ]
+        },
+        new ToolApp
+        {
+            Id = "taskbarglass",
+            Name = "TaskbarGlass",
+            Description = "Efecto vidrio esmerilado (Acrylic / Blur / Clear) para la barra de tareas de Windows 11.",
+            ExeRelativePath = Path.Combine("apps", "TaskbarGlass", "TaskbarGlass.exe"),
+            ProcessName = "TaskbarGlass",
+            AccentHex = "#60A5FA",
+            IconGlyph = "\uE790",
+            DevSearchSubPaths =
+            [
+                Path.Combine("taskbar-glass-windows", "publish", "TaskbarGlass.exe"),
+                Path.Combine("taskbar-glass-windows", "TaskbarGlass", "bin", "Release", "net8.0-windows10.0.22621.0", "win-x64", "TaskbarGlass.exe"),
+                Path.Combine("taskbar-glass-windows", "TaskbarGlass", "bin", "Release", "net8.0-windows10.0.22621.0", "TaskbarGlass.exe")
+            ]
         }
     ];
 

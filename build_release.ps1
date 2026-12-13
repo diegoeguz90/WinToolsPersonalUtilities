@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Version = "1.2.0",
+    [string]$Version = "1.3.0",
     [switch]$SelfContained,
     [switch]$SkipTests
 )
@@ -24,6 +24,9 @@ if (-not $SkipTests) {
 
     dotnet test (Join-Path $RepoRoot "concentracion-pomodoro-windows\PomodoroGlass.sln") -c Release --nologo
     if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas de PomodoroGlass." }
+
+    dotnet test (Join-Path $RepoRoot "taskbar-glass-windows\TaskbarGlass.sln") -c Release --nologo
+    if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas de TaskbarGlass." }
 }
 
 Write-Host "`n[2/5] Limpiando carpeta de salida..." -ForegroundColor Yellow
@@ -73,6 +76,24 @@ dotnet publish (Join-Path $RepoRoot "concentracion-pomodoro-windows\src\Pomodoro
     -c Release -r win-x64 --self-contained $SelfContainedFlag `
     -p:Version=$Version -o (Join-Path $SuiteDir "apps\PomodoroGlass") --nologo
 if ($LASTEXITCODE -ne 0) { throw "Error compilando PomodoroGlass.Service." }
+
+dotnet publish (Join-Path $RepoRoot "taskbar-glass-windows\TaskbarGlass\TaskbarGlass.csproj") `
+    -c Release -r win-x64 --self-contained $SelfContainedFlag `
+    -p:Version=$Version -o (Join-Path $SuiteDir "apps\TaskbarGlass") --nologo
+if ($LASTEXITCODE -ne 0) { throw "Error compilando TaskbarGlass." }
+
+Write-Host "`nLimpiando runtimes no-Windows/no-x64..." -ForegroundColor Yellow
+$RuntimesToRemove = @("linux-*", "osx-*", "android-*", "ios-*", "maccatalyst-*", "tvos-*", "browser*", "win-arm64", "win-x86")
+Get-ChildItem -Path $SuiteDir -Directory -Recurse -Filter "runtimes" | ForEach-Object {
+    Get-ChildItem -Path $_.FullName -Directory -Recurse | Where-Object {
+        $dirName = $_.Name
+        $RuntimesToRemove | Where-Object { $dirName -like $_ }
+    } | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object {
+        if (Test-Path $_.FullName) {
+            Remove-Item -Path $_.FullName -Recurse -Force
+        }
+    }
+}
 
 Write-Host "`n[5/5] Generando instalador con Inno Setup..." -ForegroundColor Yellow
 $IsccCandidates = @(
