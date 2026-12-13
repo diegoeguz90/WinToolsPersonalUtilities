@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Version = "1.1.0",
+    [string]$Version = "1.2.0",
     [switch]$SelfContained,
     [switch]$SkipTests
 )
@@ -21,6 +21,9 @@ if (-not $SkipTests) {
 
     dotnet test (Join-Path $RepoRoot "wallpaper-enhacement-windows\Wallpaper4x.sln") -c Release --nologo
     if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas de Wallpaper4x." }
+
+    dotnet test (Join-Path $RepoRoot "concentracion-pomodoro-windows\PomodoroGlass.sln") -c Release --nologo
+    if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas de PomodoroGlass." }
 }
 
 Write-Host "`n[2/5] Limpiando carpeta de salida..." -ForegroundColor Yellow
@@ -60,6 +63,16 @@ dotnet publish (Join-Path $RepoRoot "reunion-notes-windows\ReunionNotesWin.cspro
     -c Release -r win-x64 --self-contained $SelfContainedFlag `
     -p:Version=$Version -o (Join-Path $SuiteDir "apps\ReunionNotesWin") --nologo
 if ($LASTEXITCODE -ne 0) { throw "Error compilando ReunionNotesWin." }
+
+dotnet publish (Join-Path $RepoRoot "concentracion-pomodoro-windows\src\PomodoroGlass.App\PomodoroGlass.App.csproj") `
+    -c Release -r win-x64 --self-contained $SelfContainedFlag `
+    -p:Version=$Version -o (Join-Path $SuiteDir "apps\PomodoroGlass") --nologo
+if ($LASTEXITCODE -ne 0) { throw "Error compilando PomodoroGlass.App." }
+
+dotnet publish (Join-Path $RepoRoot "concentracion-pomodoro-windows\src\PomodoroGlass.Service\PomodoroGlass.Service.csproj") `
+    -c Release -r win-x64 --self-contained $SelfContainedFlag `
+    -p:Version=$Version -o (Join-Path $SuiteDir "apps\PomodoroGlass") --nologo
+if ($LASTEXITCODE -ne 0) { throw "Error compilando PomodoroGlass.Service." }
 
 Write-Host "`n[5/5] Generando instalador con Inno Setup..." -ForegroundColor Yellow
 $IsccCandidates = @(

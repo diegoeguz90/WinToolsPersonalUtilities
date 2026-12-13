@@ -71,6 +71,22 @@ public static class AppDiscoveryService
                 Path.Combine("reunion-notes-windows", "bin", "Release", "net8.0-windows", "win-x64", "ReunionNotesWin.exe"),
                 Path.Combine("reunion-notes-windows", "bin", "Release", "net8.0-windows", "ReunionNotesWin.exe")
             ]
+        },
+        new ToolApp
+        {
+            Id = "pomodoroglass",
+            Name = "PomodoroGlass",
+            Description = "Temporizador Pomodoro en bandeja del sistema con bloqueador de dominios y firewall.",
+            ExeRelativePath = Path.Combine("apps", "PomodoroGlass", "PomodoroGlass.exe"),
+            ProcessName = "PomodoroGlass",
+            AccentHex = "#F59E0B",
+            IconGlyph = "\uE916",
+            DevSearchSubPaths =
+            [
+                Path.Combine("concentracion-pomodoro-windows", "dist", "PomodoroGlass", "PomodoroGlass.exe"),
+                Path.Combine("concentracion-pomodoro-windows", "src", "PomodoroGlass.App", "bin", "Release", "net8.0-windows", "win-x64", "PomodoroGlass.exe"),
+                Path.Combine("concentracion-pomodoro-windows", "src", "PomodoroGlass.App", "bin", "Release", "net8.0-windows", "PomodoroGlass.exe")
+            ]
         }
     ];
 
