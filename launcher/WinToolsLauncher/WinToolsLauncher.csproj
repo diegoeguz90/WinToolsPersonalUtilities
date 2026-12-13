@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>WinToolsLauncher</AssemblyName>
+    <RootNamespace>WinToolsLauncher</RootNamespace>
+    <Version>1.0.0</Version>
+    <Authors>diegoeguz90</Authors>
+    <Description>Centro de mando y lanzador global para WinToolsPersonalUtilities</Description>
+  </PropertyGroup>
+
+</Project>
